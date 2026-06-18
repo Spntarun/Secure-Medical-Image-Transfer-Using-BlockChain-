@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .log-entry {
+        background: white;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 0.5rem;
+        border-left: 3px solid #667eea;
+    }
+    
+    .log-timestamp {
+        font-size: 0.85rem;
+        color: #718096;
+        font-weight: 600;
+    }
+    
+    .log-action {
+        display: inline-block;
+        margin-top: 0.25rem;
+        padding: 0.25rem 0.75rem;
+        background-color: #edf2f7;
+        color: #2d3748;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 0.85rem;
+    }
+    
+    .log-user {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .log-details {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: #718096;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📜 Audit Logs</h2>
+    <p>System audit trail showing all user activities and system events.</p>
+    
+    {% if logs %}
+        <div style="margin-top: 1.5rem;">
+            {% for log in logs %}
+            <div class="log-entry">
+                <div class="log-timestamp">{{ log.timestamp }}</div>
+                <div style="margin-top: 0.5rem;">
+                    <span class="log-user">{{ log.name }}</span> ({{ log.email }})
+                    <span class="log-action">{{ log.action }}</span>
+                </div>
+                {% if log.details %}
+                <div class="log-details">📝 {{ log.details }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="margin-top: 1rem;">No audit logs available yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>🔍 About Audit Logs</h3>
+    <p>Audit logs track all system activities including:</p>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li><strong>LOGIN:</strong> User authentication</li>
+        <li><strong>LOGOUT:</strong> User session termination</li>
+        <li><strong>REGISTER:</strong> New user registration</li>
+        <li><strong>UPLOAD_IMAGE:</strong> Medical image uploads</li>
+        <li><strong>REQUEST_ACCESS:</strong> Access requests by doctors</li>
+        <li><strong>APPROVE_ACCESS:</strong> Access approvals by patients</li>
+        <li><strong>DENY_ACCESS:</strong> Access denials by patients</li>
+        <li><strong>VIEW_IMAGE:</strong> Image viewing activities</li>
+    </ul>
+</div>
+{% endblock %}

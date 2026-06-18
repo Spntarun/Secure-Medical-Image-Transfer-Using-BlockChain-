@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        max-width: 400px;
+        margin: 5rem auto;
+    }
+    
+    .auth-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+    
+    .auth-card h2 {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #2d3748;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn-block {
+        width: 100%;
+        margin-top: 2rem;
+    }
+    
+    .auth-footer {
+        text-align: center;
+        margin-top: 1rem;
+    }
+    
+    .auth-footer a {
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>🔐 Login</h2>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; padding: 1rem; background-color: #edf2f7; border-radius: 5px; font-size: 0.85rem;">
+            <strong>Admin Access:</strong><br>
+            Email: admin@hospital.com<br>
+            Password: Admin@123456
+        </div>
+        
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

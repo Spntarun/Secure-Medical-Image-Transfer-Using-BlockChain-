@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Medical Image - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-container {
+        max-width: 600px;
+        margin: 2rem auto;
+    }
+    
+    .upload-area {
+        border: 2px dashed #667eea;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        background-color: #f7fafc;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .upload-area:hover {
+        border-color: #5568d3;
+        background-color: #edf2f7;
+    }
+    
+    .upload-area.active {
+        border-color: #48bb78;
+        background-color: #f0fff4;
+    }
+    
+    .upload-area input[type="file"] {
+        display: none;
+    }
+    
+    .upload-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="card">
+        <h2>⬆️ Upload Medical Image</h2>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Select Image File</label>
+                <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-icon">📷</div>
+                    <p>Click to select or drag and drop your medical image</p>
+                    <small>Supported formats: PNG, JPG, JPEG, GIF, BMP (Max 50MB)</small>
+                    <input type="file" id="file-input" name="file" accept="image/*" required>
+                </div>
+                <div id="file-name" style="margin-top: 1rem; color: #667eea;"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Upload & Encrypt</button>
+            <a href="{{ url_for('my_images') }}" class="btn btn-secondary btn-block" style="margin-top: 0.5rem;">Cancel</a>
+        </form>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background-color: #edf2f7; border-radius: 5px;">
+            <h4>📋 Upload Process</h4>
+            <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+                <li>Select a medical image file from your computer</li>
+                <li>The image will be encrypted using AES encryption</li>
+                <li>A SHA-256 hash will be computed for integrity verification</li>
+                <li>The metadata will be stored in the blockchain ledger</li>
+                <li>The encrypted image will be securely stored</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<script>
+    const uploadArea = document.querySelector('.upload-area');
+    const fileInput = document.getElementById('file-input');
+    const fileName = document.getElementById('file-name');
+    
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('active');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('active');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('active');
+        fileInput.files = e.dataTransfer.files;
+        updateFileName();
+    });
+    
+    fileInput.addEventListener('change', updateFileName);
+    
+    function updateFileName() {
+        if (fileInput.files.length > 0) {
+            fileName.textContent = '✅ Selected: ' + fileInput.files[0].name;
+        } else {
+            fileName.textContent = '';
+        }
+    }
+</script>
+{% endblock %}

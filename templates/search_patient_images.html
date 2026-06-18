@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Search Patient Images - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .image-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .image-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .image-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .image-card-img {
+        width: 100%;
+        height: 200px;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+    }
+    
+    .image-card-body {
+        padding: 1.25rem;
+    }
+    
+    .image-card-body h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1rem;
+        word-break: break-word;
+    }
+    
+    .image-card-body p {
+        margin: 0.25rem 0;
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .patient-info {
+        background: #edf2f7;
+        padding: 0.75rem;
+        border-radius: 4px;
+        margin: 0.75rem 0;
+        font-size: 0.85rem;
+    }
+    
+    .patient-info strong {
+        display: block;
+        color: #2d3748;
+    }
+    
+    .action-btn {
+        width: 100%;
+        margin-top: 0.75rem;
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    .no-images {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        color: #718096;
+    }
+    
+    .filter-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔍 Search Patient Images</h2>
+    <p>Browse and request access to patient medical images. You'll need the patient's approval to view the full image.</p>
+</div>
+
+<div class="filter-section">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search by patient name, image filename, or patient email...">
+</div>
+
+{% if images %}
+    <div class="image-grid" id="imageGrid">
+        {% for image in images %}
+        <div class="image-card" data-patient="{{ image.patient_name|lower }}" data-filename="{{ image.filename|lower }}" data-email="{{ image.patient_email|lower }}">
+            <div class="image-card-img">
+                📄
+            </div>
+            <div class="image-card-body">
+                <h3>{{ image.filename }}</h3>
+                
+                <div class="patient-info">
+                    <strong>👤 Patient:</strong>
+                    {{ image.patient_name }}<br>
+                    <small>{{ image.patient_email }}</small>
+                </div>
+                
+                <p>📅 Uploaded: {{ image.upload_time }}</p>
+                <p style="font-family: monospace; font-size: 0.8rem;">
+                    🔐 Hash: {{ image.hash[:16] }}...
+                </p>
+                
+                <form method="POST" action="{{ url_for('request_access_route', image_id=image.id) }}" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary action-btn">📨 Request Access</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="no-images">
+        <p style="font-size: 1.1rem; margin-bottom: 1rem;">📭 No patient images available</p>
+        <p>There are currently no patient images available to request access to. This could mean:</p>
+        <ul style="text-align: left; display: inline-block; margin-top: 1rem;">
+            <li>No other patients have uploaded images yet</li>
+            <li>You have already requested access to all available images</li>
+            <li>All images have been restricted by the patients</li>
+        </ul>
+    </div>
+{% endif %}
+
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const imageGrid = document.getElementById('imageGrid');
+    
+    if (searchInput && imageGrid) {
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            const cards = imageGrid.querySelectorAll('.image-card');
+            
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const patient = card.getAttribute('data-patient');
+                const filename = card.getAttribute('data-filename');
+                const email = card.getAttribute('data-email');
+                
+                if (patient.includes(searchTerm) || filename.includes(searchTerm) || email.includes(searchTerm)) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            if (visibleCount === 0 && searchTerm !== '') {
+                if (!document.getElementById('noResults')) {
+                    const noResults = document.createElement('div');
+                    noResults.id = 'noResults';
+                    noResults.className = 'no-images';
+                    noResults.style.gridColumn = '1 / -1';
+                    noResults.innerHTML = '<p>No images match your search.</p>';
+                    imageGrid.appendChild(noResults);
+                }
+            } else {
+                const noResults = document.getElementById('noResults');
+                if (noResults) noResults.remove();
+            }
+        });
+    }
+</script>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3>📖 How to Request Access</h3>
+    <ol style="margin-left: 1.5rem;">
+        <li>Browse available patient images above</li>
+        <li>Click "Request Access" on the image you need</li>
+        <li>The patient will receive a notification</li>
+        <li>Once the patient approves, you can view the decrypted image</li>
+        <li>Image integrity will be verified using blockchain technology</li>
+    </ol>
+</div>
+
+<div class="card">
+    <h3>💡 Tips</h3>
+    <ul style="margin-left: 1.5rem;">
+        <li>Use the search box to quickly find specific patients or images</li>
+        <li>Check your <a href="{{ url_for('access_requests') }}">Access Requests</a> page to see the status of your requests</li>
+        <li>Once approved, you can view encrypted images securely</li>
+    </ul>
+</div>
+{% endblock %}

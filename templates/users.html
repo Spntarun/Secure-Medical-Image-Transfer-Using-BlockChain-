@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Secure Medical Imaging{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👥 User Management</h2>
+    
+    {% if users %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge role-{{ user.role }}">{{ user.role|upper }}</span></td>
+                    <td>{{ user.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No users found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>📊 User Statistics</h3>
+    <p>Total Users: <strong>{{ users|length }}</strong></p>
+    <p>
+        Patients: <strong>{{ users|selectattr('role', 'equalto', 'patient')|list|length }}</strong> | 
+        Doctors: <strong>{{ users|selectattr('role', 'equalto', 'doctor')|list|length }}</strong> | 
+        Admins: <strong>{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</strong>
+    </p>
+</div>
+{% endblock %}

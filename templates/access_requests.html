@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Access Requests - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .tab-button {
+        padding: 1rem;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 1rem;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .tab-button.active {
+        border-bottom-color: #667eea;
+        color: #667eea;
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    .request-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .request-card.approved {
+        border-left-color: #48bb78;
+    }
+    
+    .request-card.no-items {
+        text-align: center;
+        color: #718096;
+    }
+    
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .request-info h3 {
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .request-meta {
+        font-size: 0.9rem;
+        color: #718096;
+        margin: 0.25rem 0;
+    }
+    
+    .request-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📋 Access Requests & Approved Images</h2>
+    
+    <div class="tabs">
+        <button class="tab-button active" onclick="showTab(event, 'pending')">Pending Requests ({{ requests|length }})</button>
+        <button class="tab-button" onclick="showTab(event, 'approved')">Approved Images ({{ approved_images|length }})</button>
+    </div>
+    
+    <div id="pending" class="tab-content active">
+        {% if requests %}
+            {% for request in requests %}
+            <div class="request-card">
+                <div class="request-header">
+                    <div class="request-info">
+                        <h3>{{ request.filename }}</h3>
+                        <div class="request-meta">
+                            👤 Patient: <strong>{{ request.patient_name }}</strong>
+                        </div>
+                        <div class="request-meta">
+                            📧 Email: {{ request.patient_email }}
+                        </div>
+                        <div class="request-meta">
+                            📅 Requested: {{ request.requested_at }}
+                        </div>
+                        <div class="request-meta">
+                            ⏱️ Status: <span class="badge badge-pending">PENDING</span>
+                        </div>
+                    </div>
+                    <div class="request-actions">
+                        <form method="POST" action="{{ url_for('request_access_route', image_id=request.image_id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-primary btn-sm">📨 Resend Request</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="request-card no-items">
+                <p>No pending access requests.</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">You haven't requested access to any images, or all your requests have been processed.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div id="approved" class="tab-content">
+        {% if approved_images %}
+            {% for image in approved_images %}
+            <div class="request-card approved">
+                <div class="request-header">
+                    <div class="request-info">
+                        <h3>{{ image.filename }}</h3>
+                        <div class="request-meta">
+                            👤 Patient: <strong>{{ image.patient_name }}</strong>
+                        </div>
+                        <div class="request-meta">
+                            📧 Email: {{ image.patient_name }}
+                        </div>
+                        <div class="request-meta">
+                            📅 Uploaded: {{ image.upload_time }}
+                        </div>
+                        <div class="request-meta">
+                            ✅ Status: <span class="badge" style="background-color: #48bb78; color: white;">APPROVED</span>
+                        </div>
+                    </div>
+                    <div class="request-actions">
+                        <a href="{{ url_for('view_image', image_id=image.id) }}" class="btn btn-success btn-sm">👁️ View Image</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="request-card no-items">
+                <p>No approved images yet.</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">Once a patient approves your access request, you can view their encrypted images here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h3>📖 About Access Requests</h3>
+    <p>As a doctor, you need to request access to patient medical images. Here's how it works:</p>
+    <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li>Go to "Search Patient Images" to find images</li>
+        <li>Click the "Request Access" button</li>
+        <li>The patient will be notified of your request</li>
+        <li>Once approved by the patient, you can view the encrypted image</li>
+        <li>The image integrity is verified using blockchain technology</li>
+    </ol>
+</div>
+
+<script>
+    function showTab(event, tabName) {
+        event.preventDefault();
+        
+        const tabs = document.querySelectorAll('.tab-content');
+        const buttons = document.querySelectorAll('.tab-button');
+        
+        tabs.forEach(tab => tab.classList.remove('active'));
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+</script>
+{% endblock %}

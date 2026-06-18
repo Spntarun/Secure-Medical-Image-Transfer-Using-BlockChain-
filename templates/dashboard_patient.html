@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Secure Medical Imaging{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👤 Patient Dashboard</h2>
+    <p>Welcome, {{ user.name }}! You are logged in as a Patient.</p>
+    
+    <div style="margin-top: 1.5rem;">
+        <a href="{{ url_for('upload_image_route') }}" class="btn btn-primary">⬆️ Upload Medical Image</a>
+        <a href="{{ url_for('my_images') }}" class="btn btn-secondary">🖼️ View My Images</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Your Medical Images ({{ images|length }})</h3>
+    
+    {% if images %}
+        <div class="grid">
+            {% for image in images %}
+            <div class="image-card">
+                <img src="{{ url_for('image_preview', image_id=image.id) }}" alt="{{ image.filename }}" onerror="this.src='/static/placeholder.png'">
+                <div class="image-card-body">
+                    <h3>{{ image.filename[:20] }}...</h3>
+                    <p>Uploaded: {{ image.upload_time }}</p>
+                    <small>Hash: {{ image.hash[:16] }}...</small>
+                    <div class="image-card-actions" style="margin-top: 0.5rem;">
+                        <a href="{{ url_for('my_images') }}" class="btn btn-secondary" style="font-size: 0.85rem;">Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="margin-top: 1rem;">No images uploaded yet. <a href="{{ url_for('upload_image_route') }}">Upload one now</a></p>
+    {% endif %}
+</div>
+{% endblock %}

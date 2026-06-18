@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Secure Medical Imaging{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔐 Admin Dashboard</h2>
+    <p>Welcome, {{ user.name }}! You are logged in as an Administrator.</p>
+    
+    <div style="margin-top: 1.5rem;">
+        <a href="{{ url_for('users') }}" class="btn btn-primary">👥 Manage Users</a>
+        <a href="{{ url_for('logs') }}" class="btn btn-primary">📜 View Audit Logs</a>
+        <a href="{{ url_for('blockchain_view') }}" class="btn btn-primary">⛓️ View Blockchain</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Administrator Functions</h3>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li><strong>User Management:</strong> View all registered users and their roles</li>
+        <li><strong>Audit Logs:</strong> Monitor all system activities and access history</li>
+        <li><strong>Blockchain Verification:</strong> Verify the integrity of the blockchain ledger</li>
+        <li><strong>System Monitoring:</strong> Ensure compliance and security standards</li>
+    </ul>
+</div>
+{% endblock %}

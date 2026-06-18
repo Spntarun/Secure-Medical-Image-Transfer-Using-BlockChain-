@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}View Medical Image - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .image-viewer {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    
+    .image-viewer img {
+        max-width: 100%;
+        max-height: 600px;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+    
+    .image-info {
+        background: #f7fafc;
+        padding: 1rem;
+        border-radius: 5px;
+        margin: 1.5rem 0;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .info-value {
+        color: #718096;
+        word-break: break-all;
+    }
+    
+    .integrity-status {
+        padding: 1rem;
+        border-radius: 5px;
+        margin: 1rem 0;
+    }
+    
+    .integrity-valid {
+        background-color: #c6f6d5;
+        border-left: 4px solid #22543d;
+    }
+    
+    .integrity-invalid {
+        background-color: #fed7d7;
+        border-left: 4px solid #c53030;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔍 View Medical Image</h2>
+    
+    <div class="image-viewer">
+        <img src="{{ url_for('image_preview', image_id=image.id) }}" alt="Medical Image">
+        
+        <div class="image-info">
+            <div class="info-row">
+                <span class="info-label">Image ID:</span>
+                <span class="info-value">{{ image.id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Filename:</span>
+                <span class="info-value">{{ image.filename }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Upload Date:</span>
+                <span class="info-value">{{ image.upload_time }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">SHA-256 Hash:</span>
+                <span class="info-value" style="font-family: monospace; font-size: 0.85rem;">{{ image.hash }}</span>
+            </div>
+        </div>
+        
+        <div class="integrity-status {% if is_valid %}integrity-valid{% else %}integrity-invalid{% endif %}">
+            {% if is_valid %}
+                <h4>✅ Image Integrity Verified</h4>
+                <p>This image has been verified against the blockchain ledger and is authentic.</p>
+                {% if block %}
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                    <strong>Blockchain Block:</strong><br>
+                    Timestamp: {{ block.timestamp }}<br>
+                    Block Hash: {{ block.hash[:32] }}...
+                </p>
+                {% endif %}
+            {% else %}
+                <h4>❌ Image Integrity Check Failed</h4>
+                <p>This image could not be verified against the blockchain ledger. It may have been tampered with.</p>
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🔐 Security Information</h3>
+    <p>This image is encrypted using AES encryption and protected by blockchain verification. Only authorized users can view this image, and all access is logged for audit purposes.</p>
+</div>
+{% endblock %}

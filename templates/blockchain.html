@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain Ledger - Secure Medical Imaging{% endblock %}
+
+{% block extra_css %}
+<style>
+    .blockchain-status {
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .blockchain-valid {
+        background-color: #c6f6d5;
+        border-left: 4px solid #22543d;
+    }
+    
+    .blockchain-invalid {
+        background-color: #fed7d7;
+        border-left: 4px solid #c53030;
+    }
+    
+    .blockchain-status strong {
+        font-size: 1.1rem;
+    }
+    
+    .block {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .block-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .block-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .block-id {
+        background-color: #edf2f7;
+        padding: 0.25rem 0.75rem;
+        border-radius: 3px;
+        font-size: 0.85rem;
+    }
+    
+    .block-field {
+        margin-bottom: 0.75rem;
+    }
+    
+    .block-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+    
+    .block-value {
+        color: #718096;
+        word-break: break-all;
+        font-family: monospace;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        padding: 0.5rem;
+        background-color: #f7fafc;
+        border-radius: 3px;
+    }
+    
+    .genesis {
+        border-left-color: #48bb78;
+    }
+    
+    .genesis .block-title::before {
+        content: "⛓️ ";
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>⛓️ Blockchain Ledger</h2>
+    
+    <div class="blockchain-status {% if is_valid %}blockchain-valid{% else %}blockchain-invalid{% endif %}">
+        <div>
+            {% if is_valid %}
+                <strong>✅ Blockchain is Valid</strong>
+                <p style="margin: 0.5rem 0 0 0;">All blocks are properly linked and secure.</p>
+            {% else %}
+                <strong>❌ Blockchain Integrity Check Failed</strong>
+                <p style="margin: 0.5rem 0 0 0;">One or more blocks have been tampered with.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if chain %}
+        <div>
+            <h3>Blocks (Total: {{ chain|length }})</h3>
+            
+            {% for block in chain %}
+            <div class="block {% if block.image_id == 0 %}genesis{% endif %}">
+                <div class="block-header">
+                    <div class="block-title">
+                        {% if block.image_id == 0 %}
+                            Genesis Block
+                        {% else %}
+                            Block #{{ block.image_id }}
+                        {% endif %}
+                    </div>
+                    <span class="block-id">{{ loop.index }}</span>
+                </div>
+                
+                <div class="block-field">
+                    <div class="block-label">Image ID</div>
+                    <div class="block-value">{{ block.image_id }}</div>
+                </div>
+                
+                <div class="block-field">
+                    <div class="block-label">Image Hash (SHA-256)</div>
+                    <div class="block-value">{{ block.image_hash }}</div>
+                </div>
+                
+                <div class="block-field">
+                    <div class="block-label">Metadata</div>
+                    <div class="block-value">{{ block.metadata }}</div>
+                </div>
+                
+                <div class="block-field">
+                    <div class="block-label">Timestamp</div>
+                    <div class="block-value">{{ block.timestamp }}</div>
+                </div>
+                
+                <div class="block-field">
+                    <div class="block-label">Block Hash</div>
+                    <div class="block-value">{{ block.hash }}</div>
+                </div>
+                
+                {% if block.previous_hash != '0' %}
+                <div class="block-field">
+                    <div class="block-label">Previous Block Hash</div>
+                    <div class="block-value">{{ block.previous_hash }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No blockchain blocks available yet. Start uploading medical images to create the blockchain.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>📚 About Blockchain</h3>
+    <p>The blockchain ledger stores cryptographic hashes of all medical images along with metadata. This ensures:</p>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li><strong>Immutability:</strong> Once recorded, image metadata cannot be altered</li>
+        <li><strong>Integrity Verification:</strong> Any tampering with images is immediately detected</li>
+        <li><strong>Audit Trail:</strong> Complete history of all medical images in the system</li>
+        <li><strong>Trust:</strong> Cryptographic proof of image authenticity and timestamp</li>
+    </ul>
+</div>
+{% endblock %}

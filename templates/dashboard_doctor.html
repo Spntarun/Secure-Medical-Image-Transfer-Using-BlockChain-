@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Secure Medical Imaging{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👨‍⚕️ Doctor Dashboard</h2>
+    <p>Welcome, {{ user.name }}! You are logged in as a Doctor.</p>
+    
+    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ url_for('search_patient_images') }}" class="btn btn-primary">🔍 Search Patient Images</a>
+        <a href="{{ url_for('access_requests') }}" class="btn btn-secondary">📋 View Requests & Approved Images</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Quick Start</h3>
+    <p>As a doctor, you can:</p>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li>Request access to patient medical images</li>
+        <li>View approved patient images</li>
+        <li>Verify image integrity using blockchain</li>
+        <li>Access audit trails for compliance</li>
+    </ul>
+</div>
+{% endblock %}
